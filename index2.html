@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal - Kiprop Nemmy</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #fff7e6;
+    }
+
+    /* HEADER */
+    header {
+        background: #ff7a00; /* Bright Orange */
+        padding: 20px;
+        color: white;
+        font-size: 26px;
+        font-weight: bold;
+        text-align: center;
+        letter-spacing: 1px;
+    }
+
+    /* LAYOUT */
+    .container {
+        display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+        width: 230px;
+        background: #ffe135; /* Bright Yellow */
+        height: 100vh;
+        padding-top: 20px;
+        box-shadow: 2px 0px 5px rgba(0,0,0,0.1);
+    }
+
+    .sidebar a {
+        display: block;
+        padding: 15px;
+        font-size: 18px;
+        color: #333;
+        text-decoration: none;
+        font-weight: bold;
+        border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .sidebar a:hover {
+        background: #fff;
+        color: #ff7a00;
+    }
+
+    /* MAIN CONTENT */
+    .main {
+        flex: 1;
+        padding: 30px;
+    }
+
+    .card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    h2 {
+        color: #ff7a00;
+    }
+
+    /* BUTTON */
+    button {
+        background: #00d12d; /* Bright Green */
+        color: white;
+        padding: 12px 18px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    button:hover {
+        background: #00b626;
+    }
+
+    input {
+        padding: 10px;
+        width: 200px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+</style>
+</head>
+<body>
+
+<header>Welcome, Kiprop Nemmy</header>
+
+<div class="container">
+
+    <div class="sidebar">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#fees">Fees Payment</a>
+        <a href="#results">Results</a>
+        <a href="#assignments">Assignments</a>
+        <a href="#videos">Videos</a>
+        <a href="#logout">Logout</a>
+    </div>
+
+    <div class="main">
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="card">
+            <h2>Dashboard</h2>
+            <p>Welcome to your student portal, Kiprop. Navigate using the menu to view fees, marks, assignments, and more.</p>
+        </div>
+
+        <!-- FEES SECTION -->
+        <div id="fees" class="card">
+            <h2>Fees Payment</h2>
+            <p><strong>Total Fees:</strong> KES <span id="totalFees">40000</span></p>
+            <p><strong>Balance:</strong> KES <span id="balance">40000</span></p>
+
+            <label>Enter Amount to Pay:</label><br><br>
+            <input type="number" id="amount"><br><br>
+            <button onclick="payFees()">Pay Now</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // LOGIN (Username: kiprop , Password: 12345)
+    const correctUser = "kiprop";
+    const correctPass = "12345";
+
+    // FEES LOGIC
+    let totalFees = 40000;
+    let balance = 40000;
+
+    function payFees() {
+        let amount = parseInt(document.getElementById("amount").value);
+
+        if (!amount || amount <= 0) {
+            alert("Enter a valid amount!");
+            return;
+        }
+
+        if (amount > balance) {
+            alert("Amount is more than balance!");
+            return;
+        }
+
+        balance -= amount;
+
+        document.getElementById("balance").innerText = balance;
+        alert("Payment successful! New balance: KES " + balance);
+        document.getElementById("amount").value = "";
+    }
+</script>
+
+</body>
+</html>

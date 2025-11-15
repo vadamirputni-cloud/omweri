@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mwingi Secondary School - Student Portal</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #fff7e6;
+    }
+    header {
+        background: #ff7a00;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-size: 28px;
+        font-weight: bold;
+    }
+    .container {
+        display: flex;
+        height: 100vh;
+    }
+    .sidebar {
+        width: 230px;
+        background: #ffe135;
+        padding-top: 20px;
+        box-shadow: 2px 0 6px rgba(0,0,0,0.2);
+    }
+    .sidebar a {
+        display: block;
+        padding: 15px;
+        color: #333;
+        font-size: 18px;
+        text-decoration: none;
+        font-weight: bold;
+        border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    .sidebar a:hover {
+        background: white;
+        color: #ff7a00;
+    }
+    .main {
+        flex: 1;
+        padding: 30px;
+        overflow-y: auto;
+    }
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        box-shadow: 0px 2px 6px rgba(0,0,0,0.15);
+    }
+    h2 {
+        color: #ff7a00;
+        margin-bottom: 10px;
+    }
+    input {
+        padding: 10px;
+        width: 250px;
+        border-radius: 6px;
+        border: 1px solid #bbb;
+        margin-top: 8px;
+        font-size: 16px;
+    }
+    button {
+        background: #00c32b;
+        color: white;
+        border: none;
+        padding: 12px 22px;
+        margin-top: 10px;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    button:hover {
+        background: #009f24;
+    }
+</style>
+</head>
+
+<body>
+<header>Welcome, Kiprop Nemmy</header>
+<div class="container">
+
+    <div class="sidebar">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#fees">Fees Payment</a>
+        <a href="#results">Results</a>
+        <a href="#requests">Student Requests</a>
+        <a href="#logout">Logout</a>
+    </div>
+
+    <div class="main">
+
+        <!-- Dashboard -->
+        <div class="card" id="dashboard">
+            <h2>Dashboard</h2>
+            <p>Hello Kiprop, welcome to your student portal at Mwingi Secondary School. Use the menu on the left to navigate.</p>
+        </div>
+
+        <!-- Fees Payment -->
+        <div class="card" id="fees">
+            <h2>Fees Payment</h2>
+            <p><b>Total Required Fees:</b> KES <span id="totalFees">40000</span></p>
+            <p><b>Outstanding Balance:</b> KES <span id="balance">40000</span></p>
+            <label>Enter Amount to Pay:</label><br>
+            <input type="number" id="payInput" placeholder="Enter amount..." /><br>
+            <button onclick="payFees()">Pay Now</button>
+        </div>
+
+        <!-- Results -->
+        <div class="card" id="results">
+            <h2>Exam Results</h2>
+            <ul>
+                <li>Computer Technology: 81%</li>
+                <li>Python: 79%</li>
+                <li>JavaScript: 88%</li>
+                <li>C++: 73%</li>
+                <li>Communication Skills: 90%</li>
+                <li>Health & Environment: 67%</li>
+            </ul>
+        </div>
+
+        <!-- Requests -->
+        <div class="card" id="requests">
+            <h2>Student Requests</h2>
+            <p>Describe your request:</p>
+            <input type="text" id="reqText" placeholder="Type here..." />
+            <button onclick="submitRequest()">Submit Request</button>
+            <p id="requestStatus" style="margin-top:10px; font-weight:bold;"></p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// Fee Logic
+let balance = 40000;
+function payFees() {
+    const amount = Number(document.getElementById("payInput").value);
+
+    if (!amount || amount <= 0) {
+        alert("Enter a valid amount!");
+        return;
+    }
+
+    if (amount > balance) {
+        alert("You cannot pay more than the balance!");
+        return;
+    }
+
+    balance -= amount;
+    document.getElementById("balance").innerText = balance;
+    alert("Payment successful! Your new balance: KES " + balance);
+    document.getElementById("payInput").value = "";
+}
+
+// Requests Logic
+function submitRequest() {
+    let text = document.getElementById("reqText").value;
+    if (text.trim() === "") {
+        alert("Enter your request first");
+        return;
+    }
+
+    document.getElementById("requestStatus").innerText = "Request submitted successfully!";
+    document.getElementById("reqText").value = "";
+}
+</script>
+
+</body>
+</html>

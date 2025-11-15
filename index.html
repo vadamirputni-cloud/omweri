@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal - Antony Omweri</title>
+<style>
+  :root {
+    --bg:#f0f2f7;
+    --card:#fff;
+    --accent:#1f6feb;
+    --muted:#6b7280;
+    --success:#28a745;
+    --danger:#dc3545;
+  }
+  *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif;}
+  body{margin:0;background:var(--bg);color:#0b1320;}
+  .container{max-width:1200px;margin:0 auto;padding:20px;}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid #ddd;}
+  .logo{background:var(--accent);color:#fff;padding:10px 20px;border-radius:8px;font-weight:bold;font-size:1.2em;}
+  h1,h2,h3{margin:0;}
+  .card{background:var(--card);padding:20px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);margin-bottom:20px;}
+  input, select, textarea{width:100%;padding:10px;margin-bottom:12px;border-radius:6px;border:1px solid #ccc;font-size:1em;}
+  button{padding:10px 15px;border:none;border-radius:6px;background:var(--accent);color:#fff;cursor:pointer;font-size:1em;}
+  button.secondary{background:#eef2ff;color:var(--accent);border:1px solid var(--accent);}
+  button.success{background:var(--success);}
+  button.danger{background:var(--danger);}
+  .portal{display:grid;grid-template-columns:3fr 1fr;gap:20px;}
+  .nav-card{position:sticky;top:20px;}
+  .small-card{padding:15px;border-radius:8px;background:#fff;border:1px solid #f0f4ff;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+  table{width:100%;border-collapse:collapse;margin-top:10px;}
+  th,td{padding:10px;text-align:left;border-bottom:1px solid #f1f5f9;}
+  th{color:var(--muted);}
+  .badge{background:#eef2ff;color:var(--accent);padding:5px 10px;border-radius:999px;font-weight:600;}
+  .tx-log{max-height:200px;overflow:auto;font-size:14px;}
+  .menu a, .nav-card button{display:block;margin-bottom:8px;text-decoration:none;color:#0b1320;font-weight:500;}
+  .menu a:hover, .nav-card button:hover{color:var(--accent);}
+  .hidden{display:none;}
+  footer{margin-top:30px;text-align:center;padding:15px;background:#fff;border-top:1px solid #ddd;color:#555;}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">Student Portal</div>
+  </header>
+
+  <!-- Login -->
+  <div id="login-screen" class="card">
+    <h2>Student Login</h2>
+    <input type="text" id="username" placeholder="Enter Student Name or ID">
+    <input type="password" id="password" placeholder="Password">
+    <button id="btn-login">Login</button>
+  </div>
+
+  <!-- Portal -->
+  <div id="portal" class="hidden">
+    <div class="portal">
+      <div class="main">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h2 id="welcome">Welcome, Antony Omweri</h2>
+            <div class="menu" id="menu">
+              <a href="#" data-view="dashboard">Dashboard</a>
+              <a href="#" data-view="fees">Fee Structure</a>
+              <a href="#" data-view="finance">Finance</a>
+              <a href="#" data-view="results">Results</a>
+              <a href="#" id="logout" class="danger">Log Out</a>
+            </div>
+          </div>
+
+          <div id="view-area">
+            <!-- Dashboard -->
+            <div id="dashboard-view" class="section">
+              <div class="small-card">
+                <strong>Outstanding Balance</strong>
+                <span id="balance-display" class="badge">KES 0</span>
+              </div>
+              <div class="small-card">
+                <strong>Recent Transactions</strong>
+                <div id="tx-log" class="tx-log"><div class="muted">No transactions yet</div></div>
+              </div>
+            </div>
+
+            <!-- Fees -->
+            <div id="fees-view" class="section hidden">
+              <h3>Fee Structure</h3>
+              <table>
+                <thead><tr><th>Item</th><th>Amount (KES)</th></tr></thead>
+                <tbody>
+                  <tr><td>Tuition (term)</td><td>15,000</td></tr>
+                  <tr><td>Development Levy</td><td>4,000</td></tr>
+                  <tr><td>Lab & ICT</td><td>2,500</td></tr>
+                  <tr><td>Sports & Activities</td><td>1,200</td></tr>
+                </tbody>
+              </table>
+              <p><strong>Total per term: KES 22,700</strong></p>
+            </div>
+
+            <!-- Finance -->
+            <div id="finance-view" class="section hidden">
+              <h3>Pay Fees</h3>
+              <input type="number" id="pay-amount" placeholder="Enter amount to pay">
+              <button id="btn-pay" class="success">Pay Now</button>
+              <div style="margin-top:10px" id="pay-notes" class="muted"></div>
+            </div>
+
+            <!-- Results -->
+            <div id="results-view" class="section hidden">
+              <h3>Previous Semester Results</h3>
+              <table>
+                <thead><tr><th>Subject</th><th>Exam</th><th>Score</th></tr></thead>
+                <tbody id="results-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="nav-card">
+        <div class="card">
+          <strong>Quick Menu</strong>
+          <button data-view="dashboard" class="secondary">Dashboard</button>
+          <button data-view="fees" class="secondary">Fee Structure</button>
+          <button data-view="finance" class="secondary">Finance</button>
+          <button data-view="results" class="secondary">Results</button>
+          <div style="margin-top:15px;">
+            <strong>Transactions</strong>
+            <div id="sidebar-tx" class="tx-log muted">No transactions yet</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 Antony Omweri | Demo Student Portal | All rights reserved
+  </footer>
+</div>
+
+<script>
+let currentStudent = {
+  name: 'Antony Omweri',
+  balance: 22700,
+  tx: [],
+  results: {
+    'Lugha':'Term 1: 78','Fonetiki':'Term 1: 82','Communication Skills':'Term 1: 74',
+    'Python':'Term 1: 88','HIV AIDS':'Term 1: 90','Health & Environment':'Term 1: 76',
+    'Web Development':'Term 1: 80','Cyber Security':'Term 1: 85','Economics 1':'Term 1: 79','Accounting 2':'Term 1: 91'
+  }
+};
+
+// DOM
+const loginScreen = document.getElementById('login-screen');
+const portal = document.getElementById('portal');
+const btnLogin = document.getElementById('btn-login');
+const welcome = document.getElementById('welcome');
+const balanceDisplay = document.getElementById('balance-display');
+const txLog = document.getElementById('tx-log');
+const sidebarTx = document.getElementById('sidebar-tx');
+const payNotes = document.getElementById('pay-notes');
+const resultsTable = document.getElementById('results-table');
+const viewButtons = document.querySelectorAll('[data-view]');
+const views = ['dashboard','fees','finance','results'];
+
+// Login
+btnLogin.addEventListener('click',()=>{
+  showPortal();
+});
+
+function showPortal(){
+  loginScreen.classList.add('hidden');
+  portal.classList.remove('hidden');
+  welcome.textContent=`Welcome, ${currentStudent.name}`;
+  updateBalances();
+  renderTx();
+  renderResults();
+  showView('dashboard');
+}
+
+// Update balances
+function updateBalances(){
+  balanceDisplay.textContent=`KES ${numberWithCommas(currentStudent.balance)}`;
+  sidebarTx.innerHTML=currentStudent.tx.length
+    ?currentStudent.tx.slice().reverse().map(t=>`${t.date} — KES ${numberWithCommas(t.amount)} (${t.channel})`).join('<br/>')
+    :'No transactions yet';
+}
+
+// Render transactions
+function renderTx(){
+  txLog.innerHTML=currentStudent.tx.length
+    ?currentStudent.tx.slice().reverse().map(t=>`<div>${t.date} — <strong>KES ${numberWithCommas(t.amount)}</strong> (${t.channel})</div>`).join('')
+    :'<div class="muted">No transactions yet</div>';
+}
+
+// Render results
+function renderResults(){
+  resultsTable.innerHTML='';
+  for(const sub in currentStudent.results){
+    const tr=document.createElement('tr');
+    const parts=currentStudent.results[sub].split(':');
+    tr.innerHTML=`<td>${sub}</td><td>${parts[0]}</td><td>${parts[1].trim()}</td>`;
+    resultsTable.appendChild(tr);
+  }
+}
+
+// Show views
+viewButtons.forEach(btn=>{
+  btn.addEventListener('click',()=>{showView(btn.dataset.view);});
+});
+function showView(view){
+  views.forEach(v=>document.getElementById(v+'-view').classList.add('hidden'));
+  document.getElementById(view+'-view').classList.remove('hidden');
+}
+
+// Pay fees
+document.getElementById('btn-pay').addEventListener('click',()=>{
+  const amount = parseInt(document.getElementById('pay-amount').value);
+  if(!amount||amount<1){alert('Enter valid amount');return;}
+  currentStudent.balance -= amount;
+  if(currentStudent.balance<0) currentStudent.balance=0;
+  const date = new Date().toISOString().split('T')[0];
+  currentStudent.tx.push({date,amount,channel:'M-Pesa'});
+  updateBalances();
+  renderTx();
+  document.getElementById('pay-amount').value='';
+  payNotes.textContent=`Payment of KES ${numberWithCommas(amount)} successful.`;
+});
+
+// Logout
+document.getElementById('logout').addEventListener('click',()=>{
+  if(confirm('Log out?')){
+    portal.classList.add('hidden');
+    loginScreen.classList.remove('hidden');
+    document.getElementById('username').value='';
+    document.getElementById('password').value='';
+  }
+});
+
+// Utility
+function numberWithCommas(x){return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");}
+</script>
+</body>
+</html>

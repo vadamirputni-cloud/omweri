@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kyuluini Secondary School - Student Portal</title>
+  <style>
+    :root{
+      --bg: #fff9ef;
+      --card: #ffffff;
+      --accent: #ff7a00;     /* bright orange header */
+      --accent-2: #ffe135;   /* bright yellow sidebar */
+      --accent-3: #00c23b;   /* bright green buttons */
+      --muted: #5b6170;
+      --shadow: 0 8px 24px rgba(12,20,40,0.08);
+      --radius: 12px;
+    }
+    *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial}
+    body{margin:0;background:var(--bg);color:#072034}
+    .wrap{max-width:1100px;margin:18px auto;padding:16px}
+
+    /* Header */
+    header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,var(--accent),#ffaf3d);padding:14px;border-radius:10px;color:#fff}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:56px;height:56px;border-radius:10px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-weight:800}
+    header h1{margin:0;font-size:18px}
+    header p{margin:0;font-size:13px;opacity:0.95}
+
+    /* layout */
+    .layout{display:grid;grid-template-columns:1fr 320px;gap:18px;margin-top:18px}
+    @media (max-width:900px){ .layout{grid-template-columns:1fr} }
+
+    /* card */
+    .card{background:var(--card);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow)}
+
+    /* login */
+    .login{max-width:520px;margin:28px auto}
+    label{display:block;margin:10px 0 6px;color:var(--muted);font-weight:600}
+    input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #e8eef8;font-size:15px}
+    .buttons{display:flex;gap:10px;margin-top:12px}
+    button{background:var(--accent-3);color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+    .btn-secondary{background:#fff;border:1px solid rgba(7,9,15,0.06);color:var(--accent)}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* portal header inside card */
+    .card-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .welcome{font-size:18px;margin:0}
+    .meta{font-size:13px;color:var(--muted)}
+
+    /* hamburger right */
+    .controls{display:flex;align-items:center;gap:12px}
+    .hamburger{width:46px;height:46px;border-radius:10px;background:#fff;border:1px solid #eef4ff;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer}
+    .hamburger .bar{width:18px;height:2px;background:#072034;margin:2px 0}
+
+    nav.menu{position:absolute;right:22px;top:86px;background:var(--card);border-radius:10px;padding:8px;box-shadow:var(--shadow);display:none;min-width:220px;z-index:30}
+    nav.menu a{display:block;padding:10px;border-radius:8px;color:#072034;text-decoration:none;font-weight:700}
+    nav.menu a:hover{background:#fff8ea}
+
+    /* main sections */
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .small-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:700px){ .small-grid{grid-template-columns:1fr} }
+
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8ea;color:var(--accent);font-weight:800}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;text-align:left;border-bottom:1px solid #f3f6f9}
+    th{color:var(--muted);font-weight:700}
+
+    /* aside (right) */
+    aside .card{position:sticky;top:18px}
+
+    /* modal overlay */
+    .overlay{position:fixed;inset:0;background:rgba(7,9,15,0.45);display:none;align-items:center;justify-content:center;z-index:50}
+    .modal{background:var(--card);padding:18px;border-radius:10px;width:420px;max-width:94%}
+
+    /* tiny UX */
+    .tx-log{max-height:220px;overflow:auto}
+    .text-right{text-align:right}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">KS</div>
+        <div>
+          <h1>Kyuluini Secondary School</h1>
+          <p>Student Portal — Fee Tracking & Results</p>
+        </div>
+      </div>
+      <div id="top-actions" class="muted"></div>
+    </header>
+
+    <!-- LOGIN CARD -->
+    <div id="login-screen" class="card login">
+      <h2 style="margin:0 0 8px">Student login</h2>
+      <p class="muted">Sign in to access your portal. (demo)</p>
+
+      <label for="username">Username</label>
+      <input id="username" type="text" placeholder="e.g. Moige" value="">
+
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="enter password">
+
+      <div class="buttons">
+        <button id="btn-login">Sign in</button>
+        <button id="btn-sample" class="btn-secondary">Show demo accounts</button>
+      </div>
+
+      <div id="sample-accounts" style="display:none;margin-top:14px" class="card">
+        <strong>Demo accounts</strong>
+        <div class="muted" style="margin-top:8px">
+          <ul id="sample-list" style="margin:6px 0 0;padding-left:18px"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PORTAL -->
+    <div id="portal" style="display:none">
+      <div class="layout">
+        <main>
+          <!-- Dashboard card -->
+          <div class="card" id="dashboard">
+            <div class="card-header">
+              <div>
+                <h3 class="welcome" id="welcome">Welcome, Student</h3>
+                <div class="meta" id="student-meta">Form: 1 | Reg: -</div>
+              </div>
+
+              <div class="controls">
+                <div class="hamburger" id="hamburger" title="Open menu">
+                  <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                </div>
+                <nav class="menu" id="menu">
+                  <a href="#" data-view="fees">Fee structure</a>
+                  <a href="#" data-view="requests">Student requests</a>
+                  <a href="#" data-view="finance">Finance (Pay fees)</a>
+                  <a href="#" data-view="results">Exam results</a>
+                  <a href="#" id="logout">Log out</a>
+                </nav>
+              </div>
+            </div>
+
+            <div id="view-area" style="margin-top:14px">
+              <!-- HOME -->
+              <section id="home-view" class="section">
+                <div class="small-grid">
+                  <div class="card small-card">
+                    <strong>Outstanding balance</strong>
+                    <div class="muted" style="font-size:13px;margin-top:6px">Amount you still owe</div>
+                    <div class="text-right" style="margin-top:12px"><span id="balance-display" class="badge">KES 0</span></div>
+                  </div>
+
+                  <div class="card small-card">
+                    <strong>Last transactions</strong>
+                    <div class="tx-log muted" id="tx-log" style="margin-top:8px">No transactions yet</div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- FEES STRUCTURE -->
+              <section id="fees-view" style="display:none" class="section card">
+                <h4 style="margin-top:0">Fee structure</h4>
+                <p class="muted">Example — edit to match your school.</p>
+                <table>
+                  <thead><tr><th>Item</th><th>Amount (KES)</th></tr></thead>
+                  <tbody>
+                    <tr><td>Tuition (term)</td><td>15,000</td></tr>
+                    <tr><td>Development Levy</td><td>4,000</td></tr>
+                    <tr><td>Lab & ICT</td><td>2,500</td></tr>
+                    <tr><td>Sports & Activities</td><td>1,200</td></tr>
+                  </tbody>
+                </table>
+                <p class="muted" style="margin-top:8px">Total per term: <strong>KES 22,700</strong></p>
+              </section>
+
+              <!-- REQUESTS -->
+              <section id="requests-view" style="display:none" class="section card">
+                <h4 style="margin-top:0">Student requests</h4>
+                <p class="muted">Send a request to administration (leave, fee extension, transcript, etc.)</p>
+                <label for="req-type">Request type</label>
+                <select id="req-type"><option>Fee extension</option><option>Leave</option><option>Transcript</option><option>Other</option></select>
+                <label for="req-details">Details</label>
+                <textarea id="req-details" rows="4" placeholder="Explain your request"></textarea>
+                <div style="margin-top:8px"><button id="send-request">Send request</button></div>
+                <div id="requests-list" style="margin-top:12px"></div>
+              </section>
+
+              <!-- FINANCE -->
+              <section id="finance-view" style="display:none" class="section card">
+                <h4 style="margin-top:0">Finance</h4>
+                <p class="muted">Pay fees — demo simulates an M-Pesa push and records payment immediately.</p>
+
+                <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+                  <div><strong>Amount owed</strong><div class="muted">What you still owe</div></div>
+                  <div style="flex:1"></div>
+                  <div id="finance-balance" class="badge">KES 0</div>
+                </div>
+
+                <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+                  <button id="btn-where-to-pay" class="btn-secondary">Where to pay</button>
+                  <button id="btn-pay-now">Pay now (simulate M-Pesa)</button>
+                </div>
+
+                <div style="margin-top:12px">
+                  <label for="pay-amount">Enter amount to pay (KES)</label>
+                  <input id="pay-amount" type="number" min="1" placeholder="e.g. 5000" />
+                </div>
+                <div id="pay-notes" class="muted" style="margin-top:10px"></div>
+              </section>
+
+              <!-- RESULTS -->
+              <section id="results-view" style="display:none" class="section card">
+                <h4 style="margin-top:0">Exam results</h4>
+                <p class="muted">View previous exam scores.</p>
+                <table id="results-table" style="margin-top:8px">
+                  <thead><tr><th>Subject</th><th>Exam</th><th>Score</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </section>
+            </div>
+          </div>
+        </main>
+
+        <aside class="nav-card">
+          <div class="card">
+            <strong>Quick menu</strong>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+              <button class="btn-secondary" data-view="fees">Fee structure</button>
+              <button class="btn-secondary" data-view="requests">Requests</button>
+              <button class="btn-secondary" data-view="finance">Finance</button>
+              <button class="btn-secondary" data-view="results">Results</button>
+            </div>
+
+            <div style="margin-top:12px">
+              <strong>Transaction history</strong>
+              <div id="sidebar-tx" class="tx-log muted" style="margin-top:8px">No payments yet</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- modal -->
+  <div id="overlay" class="overlay"><div class="modal card" id="modal-content"></div></div>
+
+  <script>
+    // Demo students (including Moige)
+    const students = [
+      { id:'MOIGE01', username:'Moige', name: 'Moige', form:'Form 2', email:'moige@kyuluini.edu', balance:22000, password:'pass1',
+        results:{
+          'Kiswahili Lugha':{Exam:'Term 1', Score:78},
+          'Kiswahili Fasihi':{Exam:'Term 1', Score:74},
+          'Communication Skills':{Exam:'Term 1', Score:81},
+          'Cyber Security Basics':{Exam:'Term 1', Score:69},
+          'Python':{Exam:'Term 1', Score:85},
+          'Economics':{Exam:'Term 1', Score:72},
+          'Quantitative Analysis':{Exam:'Term 1', Score:70}
+        }, tx:[] },
+      // other demo accounts
+      { id:'S2002', username:'Aisha', name:'Aisha Mohammed', form:'Form 1', email:'aisha@kyuluini.edu', balance:5000, password:'pw3', results:{}, tx:[] }
+    ];
+
+    let currentStudent = null;
+
+    // UI elements
+    const btnLogin = document.getElementById('btn-login');
+    const btnSample = document.getElementById('btn-sample');
+    const sampleList = document.getElementById('sample-list');
+    const sampleAccounts = document.getElementById('sample-accounts');
+
+    const loginScreen = document.getElementById('login-screen');
+    const portal = document.getElementById('portal');
+
+    const welcome = document.getElementById('welcome');
+    const studentMeta = document.getElementById('student-meta');
+    const balanceDisplay = document.getElementById('balance-display');
+    const financeBalance = document.getElementById('finance-balance');
+
+    const txLog = document.getElementById('tx-log');
+    const sidebarTx = document.getElementById('sidebar-tx');
+
+    const hamburger = document.getElementById('hamburger');
+    const menu = document.getElementById('menu');
+
+    // show demo accounts
+    btnSample.addEventListener('click', ()=>{
+      sampleAccounts.style.display = sampleAccounts.style.display === 'none' ? 'block' : 'none';
+      sampleList.innerHTML = '';
+      students.forEach(s=>{
+        const li = document.createElement('li');
+        li.textContent = `${s.username} — ${s.name} (pw: ${s.password})`;
+        sampleList.appendChild(li);
+      });
+    });
+
+    // login
+    btnLogin.addEventListener('click', ()=>{
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+
+      if(!u){ alert('Enter username'); return; }
+
+      const student = students.find(s => s.username.toLowerCase() === u.toLowerCase() || s.id.toLowerCase() === u.toLowerCase() || s.email.toLowerCase() === u.toLowerCase());
+      if(!student){ alert('Account not found. Click "Show demo accounts" to see available demo users.'); return; }
+
+      // demo: accept any password but warn if different
+      if(p && p !== student.password){
+        if(!confirm('Password does not match demo password. Continue anyway for demo?')) return;
+      }
+
+      currentStudent = JSON.parse(JSON.stringify(student)); // clone for session
+      currentStudent.tx = (student.tx || []).slice();
+      openPortal();
+    });
+
+    function openPortal(){
+      loginScreen.style.display = 'none';
+      portal.style.display = 'block';
+      welcome.textContent = `Welcome, ${currentStudent.name}`;
+      studentMeta.textContent = `${currentStudent.form} | Reg: ${currentStudent.id}`;
+      updateBalances();
+      renderTx();
+      showView('home');
+      document.getElementById('top-actions').innerHTML = `<div class="muted">Logged in as <strong>${currentStudent.username}</strong></div>`;
+    }
+
+    function updateBalances(){
+      balanceDisplay.textContent = `KES ${numberWithCommas(currentStudent.balance)}`;
+      financeBalance.textContent = `KES ${numberWithCommas(currentStudent.balance)}`;
+      sidebarTx.innerHTML = currentStudent.tx.length
+        ? currentStudent.tx.slice().reverse().map(t=>`${t.date} — KES ${numberWithCommas(t.amount)} (${t.channel})`).join('<br/>')
+        : 'No payments yet';
+    }
+
+    function renderTx(){
+      if(!currentStudent.tx.length){ txLog.innerHTML = '<div class="muted">No transactions yet</div>'; return; }
+      txLog.innerHTML = currentStudent.tx.slice().reverse().map(t=>
+        `<div style="padding:8px 0;border-bottom:1px solid #f3f6f9">${t.date} — <strong>KES ${numberWithCommas(t.amount)}</strong> <span class="muted">(${t.channel})</span></div>`
+      ).join('');
+    }
+
+    // hamburger/menu
+    hamburger.addEventListener('click', ()=>{ menu.style.display = menu.style.display === 'block' ? 'none' : 'block'; });
+    document.addEventListener('click', e=>{ if(!hamburger.contains(e.target) && !menu.contains(e.target)) menu.style.display='none'; });
+
+    // nav
+    document.querySelectorAll('[data-view]').forEach(btn=> btn.addEventListener('click', e=>{
+      e.preventDefault(); const v = btn.getAttribute('data-view'); showView(v);
+    }));
+    document.getElementById('logout').addEventListener('click', e=>{ e.preventDefault(); logout(); });
+
+    function showView(view){
+      ['home','fees','requests','finance','results'].forEach(v=>{
+        const el = document.getElementById(v+'-view');
+        if(el) el.style.display = 'none';
+      });
+      if(view === 'home') document.getElementById('home-view').style.display = 'block';
+      if(view === 'fees') document.getElementById('fees-view').style.display = 'block';
+      if(view === 'requests') document.getElementById('requests-view').style.display = 'block';
+      if(view === 'finance') document.getElementById('finance-view').style.display = 'block';
+      if(view === 'results'){ document.getElementById('results-view').style.display = 'block'; renderResults(); }
+      menu.style.display = 'none';
+    }
+
+    // requests
+    document.getElementById('send-request').addEventListener('click', ()=>{
+      const type = document.getElementById('req-type').value;
+      const details = document.getElementById('req-details').value.trim();
+      if(!details){ alert('Please describe your request'); return; }
+      currentStudent.requests = currentStudent.requests || [];
+      const req = { type, details, date: new Date().toLocaleString() };
+      currentStudent.requests.push(req);
+      renderRequests();
+      alert('Request sent to administration (demo).');
+      document.getElementById('req-details').value = '';
+    });
+
+    function renderRequests(){
+      const list = document.getElementById('requests-list');
+      if(!currentStudent.requests || !currentStudent.requests.length){ list.innerHTML = '<div class="muted">No requests sent</div>'; return; }
+      list.innerHTML = currentStudent.requests.slice().reverse().map(r=>
+        `<div class="small-card" style="padding:10px;border-radius:8px;background:#fff;margin-bottom:8px"><strong>${r.type}</strong><div class="muted">${r.date}</div><div style="margin-top:6px">${escapeHtml(r.details)}</div></div>`
+      ).join('');
+    }
+
+    // finance actions
+    document.getElementById('btn-where-to-pay').addEventListener('click', ()=>{
+      showModal(`<h3>Where to pay</h3>
+        <p class="muted">School M-Pesa Paybill: <strong>123456</strong><br/>Account: <strong>${currentStudent.id}</strong></p>
+        <div style="text-align:right;margin-top:10px"><button id="close-modal" class="btn-secondary">Close</button></div>`);
+    });
+
+    document.getElementById('btn-pay-now').addEventListener('click', ()=>{
+      const val = Number(document.getElementById('pay-amount').value || 0);
+      if(!val || val <= 0){ alert('Enter a valid amount to pay'); return; }
+      if(val > currentStudent.balance){
+        if(!confirm('Payment exceeds the outstanding balance. Continue and record overpayment as credit?')) return;
+      }
+      simulateMpesaPush(val);
+    });
+
+    function simulateMpesaPush(amount){
+      showModal(`<h3>M-Pesa payment</h3>
+        <p class="muted">This demo will record the payment immediately (simulated M-Pesa confirmation).</p>
+        <p><strong>Amount:</strong> KES ${numberWithCommas(amount)}</p>
+        <div style="text-align:right;margin-top:12px"><button id="confirm-pay">Confirm (simulate)</button> <button id="cancel-pay" class="btn-secondary">Cancel</button></div>`);
+      setTimeout(()=>{
+        document.getElementById('confirm-pay').addEventListener('click', ()=>{
+          // record tx and deduct
+          const tx = { date: new Date().toLocaleDateString(), amount: amount, channel: 'M-Pesa (simulated)' };
+          currentStudent.tx.push(tx);
+          // deduct and allow negative only as credit prevention -> keep balance >= 0
+          currentStudent.balance = Math.max(0, currentStudent.balance - amount);
+          updateBalances(); renderTx(); closeModal();
+          showToast('Payment recorded successfully.');
+          document.getElementById('pay-amount').value = '';
+        });
+        document.getElementById('cancel-pay').addEventListener('click', ()=>{ closeModal(); });
+      },50);
+    }
+
+    // results rendering
+    function renderResults(){
+      const tbody = document.querySelector('#results-table tbody');
+      tbody.innerHTML = '';
+      const keys = Object.keys(currentStudent.results || {});
+      if(!keys.length){ tbody.innerHTML = '<tr><td colspan="3" class="muted">No results available</td></tr>'; return; }
+      keys.forEach(sub=>{
+        const r = currentStudent.results[sub];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${sub}</td><td>${r.Exam}</td><td>${r.Score}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // modal / helpers
+    const overlay = document.getElementById('overlay');
+    const modalContent = document.getElementById('modal-content');
+    function showModal(html){
+      modalContent.innerHTML = html;
+      overlay.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      const close = document.getElementById('close-modal');
+      if(close) close.addEventListener('click', closeModal);
+    }
+    function closeModal(){ overlay.style.display = 'none'; document.body.style.overflow = 'auto'; }
+
+    function logout(){
+      if(confirm('Log out?')) {
+        currentStudent = null;
+        portal.style.display = 'none';
+        loginScreen.style.display = 'block';
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        document.getElementById('top-actions').innerHTML = '';
+      }
+    }
+
+    function showToast(msg){
+      const t = document.createElement('div'); t.textContent = msg;
+      t.style.position='fixed'; t.style.right='18px'; t.style.bottom='18px';
+      t.style.padding='12px 14px'; t.style.background='#072034'; t.style.color='white'; t.style.borderRadius='8px';
+      t.style.boxShadow='0 8px 24px rgba(2,6,23,0.4)'; document.body.appendChild(t);
+      setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity 500ms'; setTimeout(()=>t.remove(),600) },2400);
+    }
+
+    function numberWithCommas(x){ return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,","); }
+    function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    // enter to submit
+    document.getElementById('password').addEventListener('keydown', e=>{ if(e.key === 'Enter') btnLogin.click(); });
+
+    // initial empty
+    document.getElementById('sample-list').innerHTML = '';
+
+  </script>
+</body>
+</html>
